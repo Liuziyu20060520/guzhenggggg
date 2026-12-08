@@ -52,6 +52,19 @@ button.primary { color: #17151a; background: #d4c19a; border-color: #d4c19a; }
 
 #trackingStatus { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 16px; right: 16px; margin: 0; z-index: 2; color: #e8e1d5; font-size: 12px; pointer-events: none; text-shadow: 0 1px 5px #000; }
 button:disabled { opacity: .65; cursor: wait; }
+.performance-hud { position: absolute; top: max(38px, env(safe-area-inset-top)); left: 16px; right: 16px; z-index: 2; display: flex; justify-content: space-between; color: #d8c49a; font-size: 11px; letter-spacing: .06em; text-shadow: 0 1px 5px #000; pointer-events: none; }
+.complete-page { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; padding: 20px; background: rgba(2, 4, 10, .7); backdrop-filter: blur(10px); }
+.complete-page[hidden] { display: none; }
+.complete-card { width: min(390px, 100%); padding: 32px; text-align: center; border: 1px solid rgba(225, 209, 170, .3); border-radius: 18px; background: rgba(10, 16, 28, .95); box-shadow: 0 24px 70px rgba(0,0,0,.42); }
+.complete-card h2 { margin: 5px 0 8px; color: #f1e6d1; font-weight: 500; }
+.complete-card p:not(.eyebrow) { margin: 0 0 22px; color: #b7c0cc; font-size: 13px; }
+.complete-card button { width: 100%; margin-top: 8px; }
+.about-page { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 20px; background: rgba(2, 4, 10, .72); backdrop-filter: blur(12px); }
+.about-page[hidden] { display: none; }
+.about-card { position: relative; width: min(500px, 100%); padding: 32px; border: 1px solid rgba(225, 209, 170, .3); border-radius: 18px; background: rgba(10, 16, 28, .96); box-shadow: 0 24px 70px rgba(0,0,0,.42); line-height: 1.8; }
+.about-card h2 { margin: 5px 0 15px; color: #f1e6d1; font-weight: 500; }
+.about-card p:not(.eyebrow):not(.about-note) { margin: 0 0 12px; color: #c2c8d2; font-size: 13px; }
+.about-note { margin: 18px 0 0; color: #d8c49a; font-size: 11px; letter-spacing: .08em; }
 
 .song-page { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 20px; background: rgba(2, 4, 10, .78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .song-page[hidden] { display: none; }

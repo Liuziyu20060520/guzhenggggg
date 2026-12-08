@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#03050a" />
+  <title>青花瓷 · 星河古筝</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="app" aria-label="星空古筝互动演奏">
+    <canvas id="scene" aria-label="古筝琴弦与指尖提示点"></canvas>
+    <video id="camera" autoplay playsinline muted></video>
+    <p id="trackingStatus" role="status" aria-live="polite">可用鼠标点击红点；开启摄像头后可用食指指尖演奏</p>
+    <div class="performance-hud" aria-label="演奏信息">
+      <span id="currentSongLabel">青花瓷 · 入门</span>
+      <span id="progressLabel">进度 0 / 20</span>
+    </div>
+    <section id="completePage" class="complete-page" hidden aria-label="演奏完成">
+      <div class="complete-card">
+        <p class="eyebrow">演奏完成</p>
+        <h2 id="completeTitle">青花瓷</h2>
+        <p id="completeText">你完成了这首曲目。</p>
+        <button id="completeReset" class="start-song" type="button">再弹一次</button>
+        <button id="completeChoose" type="button">更换曲目</button>
+      </div>
+    </section>
+    <section id="aboutPage" class="about-page" hidden aria-label="作品说明">
+      <div class="about-card">
+        <button id="closeAbout" class="close-song" type="button" aria-label="关闭作品说明">×</button>
+        <p class="eyebrow">作品说明</p>
+        <h2>把古筝放进星河里</h2>
+        <p>这是一个以古筝为核心的互动演奏页面。指尖触碰红点，琴弦会发声，水波会从音符的位置扩散。</p>
+        <p>不同曲目对应不同意境：青花瓷是青蓝水墨，春江花月夜是月光江面，高山流水是云雾山水。演奏进度越高，场景会逐渐显现。</p>
+        <p class="about-note">设计关键词：传统乐器 · 数字水墨 · 无接触互动</p>
+      </div>
+    </section>
+    <section id="songPage" class="song-page" aria-label="曲目选择" hidden>
+      <div class="song-card">
+        <button id="closeSongPage" class="close-song" type="button" aria-label="返回演奏页">×</button>
+        <p class="eyebrow">星河曲库</p>
+        <h1>选择曲目</h1>
+        <p class="song-help">选择曲目和难度后，点击开始演奏。</p>
+        <div id="songChoices" class="song-choices"></div>
+        <div class="difficulty-row" role="group" aria-label="选择难度">
+          <button class="difficulty active" type="button" data-difficulty="easy">入门</button>
+          <button class="difficulty" type="button" data-difficulty="normal">标准</button>
+          <button class="difficulty" type="button" data-difficulty="hard">进阶</button>
+        </div>
+        <button id="startSong" class="start-song" type="button">开始演奏</button>
+      </div>
+    </section>
+    <div class="controls" aria-label="演奏控制">
+      <button id="songBtn" type="button">选择曲目</button>
+      <button id="cameraBtn" class="primary" type="button">开启摄像头</button>
+      <button id="playBtn" type="button">自动演示</button>
+      <button id="resetBtn" type="button">重新开始</button>
+      <button id="aboutBtn" type="button">作品说明</button>
+      <label class="volume" for="volume"><span>音量</span><input id="volume" type="range" min="0" max="100" value="68" /></label>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+</body>
+</html>

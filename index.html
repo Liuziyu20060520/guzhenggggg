@@ -11,7 +11,30 @@
   <main id="app" aria-label="星空古筝互动演奏">
     <canvas id="scene" aria-label="古筝琴弦与指尖提示点"></canvas>
     <video id="camera" autoplay playsinline muted></video>
-    <p id="trackingStatus" role="status" aria-live="polite">开启摄像头后，用食指指尖的光圈碰触红点</p>
+    <p id="trackingStatus" role="status" aria-live="polite">可用鼠标点击红点；开启摄像头后可用食指指尖演奏</p>
+    <div class="performance-hud" aria-label="演奏信息">
+      <span id="currentSongLabel">青花瓷 · 入门</span>
+      <span id="progressLabel">进度 0 / 20</span>
+    </div>
+    <section id="completePage" class="complete-page" hidden aria-label="演奏完成">
+      <div class="complete-card">
+        <p class="eyebrow">演奏完成</p>
+        <h2 id="completeTitle">青花瓷</h2>
+        <p id="completeText">你完成了这首曲目。</p>
+        <button id="completeReset" class="start-song" type="button">再弹一次</button>
+        <button id="completeChoose" type="button">更换曲目</button>
+      </div>
+    </section>
+    <section id="aboutPage" class="about-page" hidden aria-label="作品说明">
+      <div class="about-card">
+        <button id="closeAbout" class="close-song" type="button" aria-label="关闭作品说明">×</button>
+        <p class="eyebrow">作品说明</p>
+        <h2>把古筝放进星河里</h2>
+        <p>这是一个以古筝为核心的互动演奏页面。指尖触碰红点，琴弦会发声，水波会从音符的位置扩散。</p>
+        <p>不同曲目对应不同意境：青花瓷是青蓝水墨，春江花月夜是月光江面，高山流水是云雾山水。演奏进度越高，场景会逐渐显现。</p>
+        <p class="about-note">设计关键词：传统乐器 · 数字水墨 · 无接触互动</p>
+      </div>
+    </section>
     <section id="songPage" class="song-page" aria-label="曲目选择" hidden>
       <div class="song-card">
         <button id="closeSongPage" class="close-song" type="button" aria-label="返回演奏页">×</button>
@@ -32,6 +55,7 @@
       <button id="cameraBtn" class="primary" type="button">开启摄像头</button>
       <button id="playBtn" type="button">自动演示</button>
       <button id="resetBtn" type="button">重新开始</button>
+      <button id="aboutBtn" type="button">作品说明</button>
       <label class="volume" for="volume"><span>音量</span><input id="volume" type="range" min="0" max="100" value="68" /></label>
     </div>
   </main>

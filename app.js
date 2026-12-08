@@ -12,6 +12,16 @@
   const closeSongPage = document.getElementById('closeSongPage');
   const songChoices = document.getElementById('songChoices');
   const startSong = document.getElementById('startSong');
+  const currentSongLabel = document.getElementById('currentSongLabel');
+  const progressLabel = document.getElementById('progressLabel');
+  const completePage = document.getElementById('completePage');
+  const completeTitle = document.getElementById('completeTitle');
+  const completeText = document.getElementById('completeText');
+  const completeReset = document.getElementById('completeReset');
+  const completeChoose = document.getElementById('completeChoose');
+  const aboutBtn = document.getElementById('aboutBtn');
+  const aboutPage = document.getElementById('aboutPage');
+  const closeAbout = document.getElementById('closeAbout');
   const volumeControl = document.getElementById('volume');
 
   let W = 0, H = 0, DPR = 1;
@@ -79,17 +89,47 @@
     hard: { label: '进阶', interval: 610, hitScale: .82 }
   };
   const songCatalog = [
-    { id: 'blue-and-white', title: '青花瓷', detail: '星河版 · 20 个乐句', shift: 0 },
-    { id: 'moonlit-river', title: '春江花月夜', detail: '月色版 · 20 个乐句', shift: 2 },
-    { id: 'mountain-flow', title: '高山流水', detail: '山水版 · 20 个乐句', shift: 4 }
+    { id: 'blue-and-white', title: '青花瓷', detail: '青蓝水墨 · 20 个乐句', theme: 'porcelain', score: baseScore },
+    { id: 'moonlit-river', title: '春江花月夜', detail: '月色版 · 20 个乐句', score: [
+      {l:[10,.22],r:[5,.68]},{l:[12,.28],r:[7,.76]},{l:[14,.34],r:[9,.61]},{l:[12,.42],r:null},{l:null,r:[8,.72]},
+      {l:[15,.3],r:[10,.8]},{l:[17,.22],r:null},{l:null,r:[6,.66]},{l:[14,.38],r:[8,.74]},{l:null,r:[11,.58]},
+      {l:[16,.25],r:[9,.82]},{l:[18,.32],r:null},{l:null,r:[7,.7]},{l:[15,.4],r:[10,.63]},{l:[13,.2],r:null},
+      {l:null,r:[8,.77]},{l:[17,.35],r:[11,.66]},{l:[19,.24],r:null},{l:null,r:[9,.73]},{l:[16,.31],r:[12,.84]}
+    ], theme: 'moon' },
+    { id: 'mountain-flow', title: '高山流水', detail: '山水版 · 20 个乐句', score: [
+      {l:[18,.18],r:[3,.8]},{l:null,r:[5,.7]},{l:[16,.26],r:[7,.64]},{l:[14,.36],r:null},{l:null,r:[9,.78]},
+      {l:[12,.3],r:[6,.86]},{l:[10,.22],r:null},{l:null,r:[4,.68]},{l:[15,.43],r:[8,.58]},{l:null,r:[10,.75]},
+      {l:[17,.2],r:[6,.65]},{l:[13,.34],r:null},{l:null,r:[8,.82]},{l:[11,.28],r:[5,.69]},{l:[9,.4],r:null},
+      {l:null,r:[7,.6]},{l:[14,.33],r:[9,.8]},{l:[18,.2],r:null},{l:null,r:[4,.73]},{l:[16,.38],r:[6,.86]}
+    ], theme: 'mountain' }
   ];
 
   function buildSongScore(song) {
-    return baseScore.map((step, i) => {
-      const offset = song.shift + (i % 3 === 0 ? 1 : 0);
-      const note = value => value ? [Math.max(0, Math.min(20, value[0] + offset)), value[1]] : null;
+    return song.score.map(step => {
+      const note = value => value ? [value[0], value[1]] : null;
       return { l: note(step.l), r: note(step.r) };
     });
+  }
+
+  function completedNotes() {
+    return score.reduce((total, step) => total + (step.hitL ? 1 : 0) + (step.hitR ? 1 : 0), 0);
+  }
+
+  function updateHud() {
+    const song = songCatalog.find(item => item.id === selectedSong);
+    currentSongLabel.textContent = `${song.title} · ${difficultySettings[selectedDifficulty].label}`;
+    progressLabel.textContent = `进度 ${completedNotes()} / ${score.reduce((total, step) => total + (step.l ? 1 : 0) + (step.r ? 1 : 0), 0)}`;
+  }
+
+  function activeTheme() {
+    return songCatalog.find(item => item.id === selectedSong)?.theme || 'porcelain';
+  }
+
+  function showComplete() {
+    const song = songCatalog.find(item => item.id === selectedSong);
+    completeTitle.textContent = song.title;
+    completeText.textContent = `已完成 ${completedNotes()} 个音符 · ${difficultySettings[selectedDifficulty].label}难度`;
+    completePage.hidden = false;
   }
 
   function renderSongChoices() {
@@ -114,8 +154,14 @@
     resetScore();
     const song = songCatalog.find(item => item.id === selectedSong);
     status.textContent = `${song.title} · ${difficultySettings[selectedDifficulty].label} · 用食指指尖碰触红点`;
+    updateHud();
     closeSongSelection();
   });
+  completeReset.addEventListener('click', () => { completePage.hidden = true; resetScore(); });
+  completeChoose.addEventListener('click', () => { completePage.hidden = true; openSongPage(); });
+  aboutBtn.addEventListener('click', () => { aboutPage.hidden = false; });
+  closeAbout.addEventListener('click', () => { aboutPage.hidden = true; });
+  aboutPage.addEventListener('click', event => { if (event.target === aboutPage) aboutPage.hidden = true; });
 
   function currentStep() { return score[stepIndex] || null; }
 
@@ -223,6 +269,31 @@
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
+  }
+
+  function drawThemeBackdrop(time) {
+    const total = score.reduce((sum, step) => sum + (step.l ? 1 : 0) + (step.r ? 1 : 0), 0);
+    const reveal = Math.min(1, completedNotes() / Math.max(1, total));
+    ctx.save();
+    if (activeTheme() === 'moon') {
+      const moonX = W * .78, moonY = H * .2, moonR = Math.min(W, H) * (.08 + reveal * .035);
+      const glow = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, moonR * 2.8);
+      glow.addColorStop(0, `rgba(255,239,186,${.22 + reveal * .2})`); glow.addColorStop(1, 'rgba(255,239,186,0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(moonX, moonY, moonR * 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(250,239,190,${.45 + reveal * .32})`; ctx.beginPath(); ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = `rgba(117,181,205,${.12 + reveal * .22})`; ctx.lineWidth = 1;
+      for (let i = 1; i < 7; i++) { ctx.beginPath(); ctx.ellipse(W*.5, H*.82, W*(.12+i*.09), H*(.018+i*.009), 0, 0, Math.PI*2); ctx.stroke(); }
+    } else if (activeTheme() === 'mountain') {
+      const a = .14 + reveal * .25;
+      ctx.fillStyle = `rgba(74,108,107,${a})`; ctx.beginPath(); ctx.moveTo(0,H*.72); ctx.lineTo(W*.23,H*.36); ctx.lineTo(W*.43,H*.72); ctx.lineTo(W*.65,H*.28); ctx.lineTo(W,H*.72); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = `rgba(28,57,66,${a + .08})`; ctx.beginPath(); ctx.moveTo(0,H*.8); ctx.lineTo(W*.36,H*.48); ctx.lineTo(W*.56,H*.76); ctx.lineTo(W*.8,H*.43); ctx.lineTo(W,H*.78); ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = `rgba(185,224,210,${.08 + reveal * .17})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W*.48,H*.53); ctx.bezierCurveTo(W*.45,H*.68,W*.58,H*.69,W*.55,H); ctx.stroke();
+    } else {
+      ctx.strokeStyle = `rgba(104,192,206,${.06 + reveal * .12})`; ctx.lineWidth = 1.2;
+      for (let i = 0; i < 5; i++) { const x = W * (.14 + i * .18); ctx.beginPath(); ctx.arc(x, H*.2 + Math.sin(time*.0003+i)*12, 34 + i*8, 0, Math.PI*2); ctx.stroke(); }
+      ctx.fillStyle = `rgba(54,128,151,${.06 + reveal * .1})`; ctx.beginPath(); ctx.ellipse(W*.5,H*.48,W*.4,H*.18,0,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
   }
 
   function drawStrings(time) {
@@ -382,6 +453,7 @@
     const dt = Math.min(38, time - (nowTime || time));
     nowTime = time;
     ctx.clearRect(0, 0, W, H);
+    drawThemeBackdrop(time);
     drawStars(time);
     // Keep the ripple layer visually on top of the string layer, as though sound travels through water.
     drawStrings(time);
@@ -405,6 +477,8 @@
     const rightDone = !step.r || step.hitR;
     if (leftDone && rightDone) {
       stepIndex++;
+      updateHud();
+      if (stepIndex >= score.length) showComplete();
       if (stepIndex >= score.length && demoTimer) {
         clearInterval(demoTimer); demoTimer = null; playBtn.textContent = '自动演示';
       }
@@ -516,7 +590,7 @@
     } catch (err) {
       console.error(err);
       await stopCamera();
-      status.textContent = '启动失败：' + (err.name === 'NotAllowedError' ? '请允许摄像头权限后重试' : err.message || '请检查摄像头和网络');
+      status.textContent = '摄像头不可用，可先用鼠标点击红点：' + (err.name === 'NotAllowedError' ? '请允许权限后重试' : err.message || '请检查设备');
     } finally {
       cameraStarting = false;
       cameraBtn.disabled = false;
@@ -579,10 +653,13 @@
     lastTrigger = { left: -Infinity, right: -Infinity };
     strings.forEach(s => { s.pluck = 0; s.energy = 0; });
     playBtn.textContent = '自动演示';
+    completePage.hidden = true;
+    updateHud();
   }
   resetBtn.addEventListener('click', resetScore);
 
   window.addEventListener('resize', resize);
+  updateHud();
   resize();
   requestAnimationFrame(draw);
 })();
