@@ -7,6 +7,11 @@
   const cameraBtn = document.getElementById('cameraBtn');
   const playBtn = document.getElementById('playBtn');
   const resetBtn = document.getElementById('resetBtn');
+  const songBtn = document.getElementById('songBtn');
+  const songPage = document.getElementById('songPage');
+  const closeSongPage = document.getElementById('closeSongPage');
+  const songChoices = document.getElementById('songChoices');
+  const startSong = document.getElementById('startSong');
   const volumeControl = document.getElementById('volume');
 
   let W = 0, H = 0, DPR = 1;
@@ -42,7 +47,7 @@
   // Compact demonstration arrangement inspired by the uploaded numbered score.
   // Each step may ask for the left hand, right hand, or both at once.
   // A following step is revealed only after all notes in the current step are played.
-  const score = [
+  const baseScore = [
     { l: [15, .29], r: [7, .72] },
     { l: null,       r: [6, .83] },
     { l: [17, .19], r: [9, .64] },
@@ -65,7 +70,52 @@
     { l: [15, .34], r: [11, .82] }
   ];
 
-  let activeStep = null;
+  let score = baseScore.map(step => ({ ...step }));
+  let selectedSong = 'blue-and-white';
+  let selectedDifficulty = 'easy';
+  const difficultySettings = {
+    easy: { label: '入门', interval: 1050, hitScale: 1.18 },
+    normal: { label: '标准', interval: 820, hitScale: 1 },
+    hard: { label: '进阶', interval: 610, hitScale: .82 }
+  };
+  const songCatalog = [
+    { id: 'blue-and-white', title: '青花瓷', detail: '星河版 · 20 个乐句', shift: 0 },
+    { id: 'moonlit-river', title: '春江花月夜', detail: '月色版 · 20 个乐句', shift: 2 },
+    { id: 'mountain-flow', title: '高山流水', detail: '山水版 · 20 个乐句', shift: 4 }
+  ];
+
+  function buildSongScore(song) {
+    return baseScore.map((step, i) => {
+      const offset = song.shift + (i % 3 === 0 ? 1 : 0);
+      const note = value => value ? [Math.max(0, Math.min(20, value[0] + offset)), value[1]] : null;
+      return { l: note(step.l), r: note(step.r) };
+    });
+  }
+
+  function renderSongChoices() {
+    songChoices.innerHTML = songCatalog.map(song => `<button type="button" class="song-choice${song.id === selectedSong ? ' selected' : ''}" data-song="${song.id}"><strong>${song.title}</strong><span>${song.detail}</span></button>`).join('');
+    songChoices.querySelectorAll('[data-song]').forEach(button => button.addEventListener('click', () => {
+      selectedSong = button.dataset.song;
+      renderSongChoices();
+    }));
+  }
+
+  function openSongPage() { renderSongChoices(); songPage.hidden = false; }
+  function closeSongSelection() { songPage.hidden = true; }
+  songBtn.addEventListener('click', openSongPage);
+  closeSongPage.addEventListener('click', closeSongSelection);
+  songPage.addEventListener('click', event => { if (event.target === songPage) closeSongSelection(); });
+  document.querySelectorAll('.difficulty').forEach(button => button.addEventListener('click', () => {
+    selectedDifficulty = button.dataset.difficulty;
+    document.querySelectorAll('.difficulty').forEach(item => item.classList.toggle('active', item === button));
+  }));
+  startSong.addEventListener('click', () => {
+    score = buildSongScore(songCatalog.find(song => song.id === selectedSong));
+    resetScore();
+    const song = songCatalog.find(item => item.id === selectedSong);
+    status.textContent = `${song.title} · ${difficultySettings[selectedDifficulty].label} · 用食指指尖碰触红点`;
+    closeSongSelection();
+  });
 
   function currentStep() { return score[stepIndex] || null; }
 
@@ -376,7 +426,7 @@
     if (!note || step[hitKey]) return false;
     const targetX = note[1] * W;
     const targetY = strings[note[0]].y;
-    const radius = fromCamera ? Math.min(64, Math.max(28, Math.min(W, H) * .055)) : Math.max(34, Math.min(W, H) * .045);
+    const radius = fromCamera ? Math.min(64, Math.max(28, Math.min(W, H) * .055)) * difficultySettings[selectedDifficulty].hitScale : Math.max(34, Math.min(W, H) * .045);
     if (Math.hypot(x - targetX, y - targetY) > radius) return false;
 
     lastTrigger[side] = now;
@@ -518,7 +568,7 @@
       if (stepIndex >= score.length) {
         clearInterval(demoTimer); demoTimer = null; playBtn.textContent = '自动演示';
       }
-    }, 820);
+    }, difficultySettings[selectedDifficulty].interval);
   });
 
   function resetScore() {

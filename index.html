@@ -12,7 +12,23 @@
     <canvas id="scene" aria-label="古筝琴弦与指尖提示点"></canvas>
     <video id="camera" autoplay playsinline muted></video>
     <p id="trackingStatus" role="status" aria-live="polite">开启摄像头后，用食指指尖的光圈碰触红点</p>
+    <section id="songPage" class="song-page" aria-label="曲目选择" hidden>
+      <div class="song-card">
+        <button id="closeSongPage" class="close-song" type="button" aria-label="返回演奏页">×</button>
+        <p class="eyebrow">星河曲库</p>
+        <h1>选择曲目</h1>
+        <p class="song-help">选择曲目和难度后，点击开始演奏。</p>
+        <div id="songChoices" class="song-choices"></div>
+        <div class="difficulty-row" role="group" aria-label="选择难度">
+          <button class="difficulty active" type="button" data-difficulty="easy">入门</button>
+          <button class="difficulty" type="button" data-difficulty="normal">标准</button>
+          <button class="difficulty" type="button" data-difficulty="hard">进阶</button>
+        </div>
+        <button id="startSong" class="start-song" type="button">开始演奏</button>
+      </div>
+    </section>
     <div class="controls" aria-label="演奏控制">
+      <button id="songBtn" type="button">选择曲目</button>
       <button id="cameraBtn" class="primary" type="button">开启摄像头</button>
       <button id="playBtn" type="button">自动演示</button>
       <button id="resetBtn" type="button">重新开始</button>
